@@ -45,7 +45,7 @@ const heroSlides = [
     eyebrow: "Red de valor",
     title: "Activa oportunidades segun tu perfil",
     cta: "Comparar planes",
-    href: "/membresias",
+    href: "/contacto#planes-membresia",
   },
 ];
 

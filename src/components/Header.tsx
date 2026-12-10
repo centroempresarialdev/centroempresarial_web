@@ -13,8 +13,7 @@ const navigation = [
   { label: "Servicios", href: "/servicios" },
   { label: "Asesoría/Tesis", href: "/asesoria-tesis" },
   { label: "Aliados", href: "/aliados" },
-  { label: "Membresía", href: "/membresias" },
-  { label: "Contactos", href: "/contacto" },
+  { label: "Galería", href: "/galeria" },
 ];
 
 const Header = () => {

@@ -164,7 +164,7 @@ const Partners = () => {
                   <div>
                     {/* Big prominent logo area */}
                     <div
-                      className={`relative flex h-80 w-full items-center justify-center overflow-hidden transition-colors ${
+                      className={`relative flex h-64 sm:h-72 w-full items-center justify-center overflow-hidden border-b border-border/50 p-8 sm:p-10 transition-colors ${
                         partner.darkLogo ? "bg-primary" : "bg-white"
                       }`}
                     >
@@ -179,7 +179,7 @@ const Partners = () => {
                           alt={partner.name}
                           loading="lazy"
                           decoding="async"
-                          className="max-h-70 max-w-[100%] object-contain"
+                          className="max-h-full max-w-[82%] object-contain"
                         />
                       </div>
                     </div>

@@ -1,179 +1,220 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { Button } from "@/components/ui/button";
 import ScrollReveal from "@/components/ScrollReveal";
-import { contactInfo, eventHighlights } from "@/data/site";
+import {
+  contactInfo,
+  eventHighlights,
+  type CalendarEventItem,
+} from "@/data/site";
 import defaultHeroBg from "@/assets/hero/inner-hero-office.jpg";
 import {
-  ArrowLeft,
   ArrowRight,
   CalendarDays,
-  Image as ImageIcon,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  MapPin,
+  Maximize2,
   MessageCircle,
+  Monitor,
+  X,
 } from "lucide-react";
 
-const galleryModules = import.meta.glob<{ default: string }>(
-  "/src/assets/galeria/*.{jpg,jpeg,png,webp}",
-  { eager: true },
-);
-
-const featuredOrder = [
-  "cci-encuentro-empresarial-1.jpg",
-  "cci-encuentro-empresarial-2.jpg",
-  "cci-encuentro-empresarial-3.jpg",
-  "fila-1-columna-1.png",
-  "5 de septiembre 2025.jpg",
-  "fila-1-columna-2.png",
-  "2025.jpg",
-  "fila-1-columna-3.png",
-  "2025 (4).jpg",
-  "fila-1-columna-4.png",
-  "2026.jpg",
-  "fila-1-columna-5.png",
-  "16 de septiembre 2025.jpg",
-  "fila-1-columna-6.png",
-  "fila-1-columna-7.png",
+const MONTH_NAMES_ES = [
+  "Enero",
+  "Febrero",
+  "Marzo",
+  "Abril",
+  "Mayo",
+  "Junio",
+  "Julio",
+  "Agosto",
+  "Septiembre",
+  "Octubre",
+  "Noviembre",
+  "Diciembre",
 ];
 
-const gallerySlotLabels = [
-  "Actividad institucional",
-  "Capacitacion aplicada",
-  "Convenios y tecnologia",
-  "Red de aliados",
+const SHORT_MONTHS_ES = [
+  "ENE",
+  "FEB",
+  "MAR",
+  "ABR",
+  "MAY",
+  "JUN",
+  "JUL",
+  "AGO",
+  "SEP",
+  "OCT",
+  "NOV",
+  "DIC",
 ];
 
-const imageTitles: Record<string, string> = {
-  "cci-encuentro-empresarial-1.jpg": "Encuentro Empresarial - Cámara de Comercio de Ica",
-  "cci-encuentro-empresarial-2.jpg": "Representación Directiva y Alianzas Estratégicas",
-  "cci-encuentro-empresarial-3.jpg": "Networking Ejecutivo y Comunidad Empresarial",
-  "fila-1-columna-1.png": "Feria Laboral UTP - Stand Centro Empresarial",
-  "2025.jpg": "Talleres y Formación Empresarial",
-  "fila-1-columna-6.png": "Asesoría Profesional Personalizada",
-  "fila-1-columna-7.png": "Vinculación y Oportunidades Laborales",
-  "2025 (4).jpg": "Participación Institucional en Ferias",
-  "fila-1-columna-2.png": "Orientación y Empleabilidad UTP",
-  "2026.jpg": "Capacitación Aplicada y Dinámicas",
-  "fila-1-columna-3.png": "Networking con Empresas Aliadas",
-  "16 de septiembre 2025.jpg": "Convenios y Alianzas Educativas",
-  "fila-1-columna-5.png": "Comunidad Estudiantil y Talento Joven",
-  "5 de septiembre 2025.jpg": "Encuentros con Profesionales",
-  "fila-1-columna-4.png": "Presencia Institucional y Convocatorias",
+const WEEKDAYS_ES = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+
+const parseIsoDate = (iso: string) => {
+  const [year, month, day] = iso.split("-").map(Number);
+  return { year, month: month - 1, day };
 };
 
-const galleryImages = Object.entries(galleryModules)
-  .filter(([path]) => {
-    const filename = decodeURIComponent(path.split("/").pop() ?? "");
-    return !filename.toLowerCase().includes("logo");
-  })
-  .sort(([a], [b]) => {
-    const fileA = decodeURIComponent(a.split("/").pop() ?? "");
-    const fileB = decodeURIComponent(b.split("/").pop() ?? "");
-    const priorityA = featuredOrder.indexOf(fileA);
-    const priorityB = featuredOrder.indexOf(fileB);
-
-    if (priorityA !== -1 || priorityB !== -1) {
-      return (
-        (priorityA === -1 ? 999 : priorityA) -
-        (priorityB === -1 ? 999 : priorityB)
-      );
-    }
-
-    return fileB.localeCompare(fileA, "es", { numeric: true });
-  })
-  .map(([path, module]) => {
-    const filename = decodeURIComponent(path.split("/").pop() ?? "");
-    return {
-      src: module.default,
-      filename,
-      title: imageTitles[filename] || "Actividad institucional",
-    };
-  });
-
-type GalleryCardImage = {
-  src: string;
-  title: string;
-  filename: string;
+const formatDateLong = (iso: string) => {
+  const { year, month, day } = parseIsoDate(iso);
+  return `${day} de ${MONTH_NAMES_ES[month]} de ${year}`;
 };
 
-const GalleryTile = ({
-  image,
-  className,
-  delay = 0,
-}: {
-  image: GalleryCardImage;
-  className: string;
-  delay?: number;
-}) => (
-  <ScrollReveal
-    delay={delay}
-    className={`group relative overflow-hidden rounded-lg border border-border bg-card shadow-sm ${className}`}
-  >
-    <div className="h-full w-full">
-      <AnimatePresence initial={false} mode="sync">
-        <motion.img
-          key={image.src}
-          src={image.src}
-          alt={image.title}
-          loading="lazy"
-          decoding="async"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.9, ease: "easeInOut" }}
-          className="absolute inset-0 h-full w-full object-cover object-[center_25%]"
-        />
-      </AnimatePresence>
-      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent opacity-90 transition-opacity group-hover:opacity-100" />
-      <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
-        <div className="mb-3 icon-badge icon-badge-md icon-badge-solid bg-accent text-accent-foreground">
-          <ImageIcon className="h-5 w-5" />
-        </div>
-        <h3 className="text-xl font-extrabold">{image.title}</h3>
-        <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-white/70">
-          Centro Empresarial
-        </p>
-      </div>
-    </div>
-  </ScrollReveal>
-);
+const toIsoKey = (year: number, monthIndex: number, day: number) =>
+  `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 
 const Eventos = () => {
-  const [galleryIndex, setGalleryIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-
-  useEffect(() => {
-    if (isPaused || galleryImages.length === 0) return;
-
-    const timer = window.setInterval(() => {
-      setGalleryIndex((current) => (current + 1) % galleryImages.length);
-    }, 6000);
-
-    return () => window.clearInterval(timer);
-  }, [isPaused]);
-
-  const visibleGalleryImages = useMemo(
-    () =>
-      gallerySlotLabels.map((defaultLabel, index) => {
-        const image =
-          galleryImages[(galleryIndex + index) % galleryImages.length];
-        return {
-          ...image,
-          title: imageTitles[image?.filename ?? ""] || defaultLabel,
-        };
-      }),
-    [galleryIndex],
-  );
-
-  const goToPrevious = () =>
-    setGalleryIndex(
-      (current) => (current - 1 + galleryImages.length) % galleryImages.length,
-    );
-  const goToNext = () =>
-    setGalleryIndex((current) => (current + 1) % galleryImages.length);
-
   const containerRef = useRef<HTMLDivElement>(null);
   const heroBgRef = useRef<HTMLDivElement>(null);
+  const flyerPanelRef = useRef<HTMLDivElement>(null);
+  const lightboxRef = useRef<HTMLDialogElement>(null);
+  const lightboxTitleId = useId();
+
+  const initialEvent = eventHighlights[0];
+  const initialParsed = initialEvent
+    ? parseIsoDate(initialEvent.date)
+    : { year: new Date().getFullYear(), month: new Date().getMonth(), day: 1 };
+
+  const [viewYear, setViewYear] = useState(initialParsed.year);
+  const [viewMonth, setViewMonth] = useState(initialParsed.month);
+  const [selectedEventId, setSelectedEventId] = useState<string>(
+    initialEvent?.id ?? "",
+  );
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+
+  const eventsByDate = useMemo(() => {
+    const map = new Map<string, CalendarEventItem[]>();
+    for (const ev of eventHighlights) {
+      const existing = map.get(ev.date) ?? [];
+      existing.push(ev);
+      map.set(ev.date, existing);
+    }
+    return map;
+  }, []);
+
+  const selectedEvent = useMemo(
+    () =>
+      eventHighlights.find((ev) => ev.id === selectedEventId) ??
+      eventHighlights[0] ??
+      null,
+    [selectedEventId],
+  );
+
+  const sameDayEvents = useMemo(
+    () => (selectedEvent ? eventsByDate.get(selectedEvent.date) ?? [] : []),
+    [eventsByDate, selectedEvent],
+  );
+
+  const calendarCells = useMemo(() => {
+    const firstDayOfMonth = new Date(viewYear, viewMonth, 1);
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    // Monday-first offset (0 = Mon ... 6 = Sun)
+    const startOffset = (firstDayOfMonth.getDay() + 6) % 7;
+
+    const cells: Array<{ day: number | null; iso: string | null }> = [];
+    for (let i = 0; i < startOffset; i++) {
+      cells.push({ day: null, iso: null });
+    }
+    for (let day = 1; day <= daysInMonth; day++) {
+      cells.push({ day, iso: toIsoKey(viewYear, viewMonth, day) });
+    }
+    return cells;
+  }, [viewYear, viewMonth]);
+
+  const goToPreviousMonth = () => {
+    if (viewMonth === 0) {
+      setViewMonth(11);
+      setViewYear((y) => y - 1);
+    } else {
+      setViewMonth((m) => m - 1);
+    }
+  };
+
+  const goToNextMonth = () => {
+    if (viewMonth === 11) {
+      setViewMonth(0);
+      setViewYear((y) => y + 1);
+    } else {
+      setViewMonth((m) => m + 1);
+    }
+  };
+
+  const handleSelectEvent = (ev: CalendarEventItem, scrollOnMobile = false) => {
+    const parsed = parseIsoDate(ev.date);
+    setViewYear(parsed.year);
+    setViewMonth(parsed.month);
+    setSelectedEventId(ev.id);
+
+    if (scrollOnMobile && window.innerWidth < 1024) {
+      flyerPanelRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  };
+
+  const closeLightbox = useCallback(() => {
+    lightboxRef.current?.close();
+    setIsLightboxOpen(false);
+  }, []);
+
+  useEffect(() => {
+    const dialog = lightboxRef.current;
+    if (!dialog) return;
+
+    if (isLightboxOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!isLightboxOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [isLightboxOpen]);
+
+  useEffect(() => {
+    const dialog = lightboxRef.current;
+    if (!dialog) return;
+
+    const handleClose = () => {
+      dialog.returnValue = "";
+      setIsLightboxOpen(false);
+    };
+    dialog.addEventListener("close", handleClose);
+
+    let removeFallback: (() => void) | undefined;
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const outside = (e: PointerEvent) => {
+        const r = dialog.getBoundingClientRect();
+        return (
+          e.clientX < r.left ||
+          e.clientX > r.right ||
+          e.clientY < r.top ||
+          e.clientY > r.bottom
+        );
+      };
+      let pressedOutside = false;
+      const onPointerDown = (e: PointerEvent) => {
+        pressedOutside = outside(e);
+      };
+      const onPointerUp = (e: PointerEvent) => {
+        if (pressedOutside && outside(e)) {
+          dialog.close();
+        }
+      };
+      dialog.addEventListener("pointerdown", onPointerDown);
+      dialog.addEventListener("pointerup", onPointerUp);
+      removeFallback = () => {
+        dialog.removeEventListener("pointerdown", onPointerDown);
+        dialog.removeEventListener("pointerup", onPointerUp);
+      };
+    }
+
+    return () => {
+      dialog.removeEventListener("close", handleClose);
+      removeFallback?.();
+    };
+  }, []);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -312,140 +353,369 @@ const Eventos = () => {
 
       <section id="agenda-eventos" className="bg-background py-14 md:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-12">
-          <ScrollReveal className="mx-auto mb-10 max-w-3xl text-center">
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-primary">
-              Agenda destacada
-            </p>
-            <h2 className="mt-2 text-3xl font-extrabold leading-tight text-corporate md:text-5xl">
-              Próximos eventos
-            </h2>
-            <p className="mt-3 text-base text-muted-foreground sm:text-lg">
-              Revisa los detalles y asegura tu participación en las próximas
-              actividades oficiales.
-            </p>
-          </ScrollReveal>
-
-          <div className="mx-auto grid max-w-[1080px] grid-cols-1 gap-12">
-            {eventHighlights.map((event, index) => (
-              <ScrollReveal
-                key={event.title}
-                delay={index * 0.08}
-                className="flex flex-col items-center"
-              >
-                <img
-                  src={event.src}
-                  alt={event.title}
-                  className="mx-auto max-h-[1208px] w-full object-contain"
-                />
-                <div className="mt-5 flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">
-                    {event.label}
-                  </p>
-                </div>
-              </ScrollReveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section
-        className="bg-muted/30 py-14 md:py-20"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-      >
-        <div className="container mx-auto px-4 sm:px-6 lg:px-12">
           <ScrollReveal className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <p className="mb-3 text-sm font-bold uppercase tracking-[0.2em] text-primary">
-                Galeria institucional
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary sm:text-sm">
+                Calendario de Eventos
               </p>
-              <h2 className="text-3xl font-extrabold text-corporate md:text-5xl">
-                Actividad real, comunidad visible
+              <h2 className="mt-2 text-3xl font-extrabold leading-tight text-corporate md:text-5xl">
+                Agenda y flyers oficiales
               </h2>
             </div>
-            <div className="max-w-xl">
-              <p className="text-muted-foreground">
-                Registro visual de encuentros, capacitaciones y conexiones que
-                fortalecen la experiencia de los asociados.
-              </p>
-              <div className="mt-5 flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={goToPrevious}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-border bg-background text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
-                  aria-label="Ver fotos anteriores"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={goToNext}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-border bg-background text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
-                  aria-label="Ver siguientes fotos"
-                >
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-                <p className="text-sm font-bold uppercase tracking-[0.16em] text-accent">
-                  {galleryImages.length} fotos en rotacion
-                </p>
-              </div>
-            </div>
+            <p className="max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Selecciona una fecha marcada en el calendario o elige un evento de
+              la lista para revisar su flyer completo e inscribirte.
+            </p>
           </ScrollReveal>
 
-          <div className="grid gap-5 lg:grid-cols-[1.08fr_1fr]">
-            <GalleryTile
-              image={visibleGalleryImages[0]}
-              className="min-h-[430px] lg:min-h-[520px]"
-            />
-            <div className="grid gap-5 sm:grid-cols-2">
-              {visibleGalleryImages.slice(1).map((image, index) => (
-                <GalleryTile
-                  key={index}
-                  image={image}
-                  delay={(index + 1) * 0.04}
-                  className={`min-h-[230px] ${index === 2 ? "sm:col-span-2" : ""}`}
-                />
-              ))}
-            </div>
-          </div>
+          {/* ─── SPLIT VIEW: CALENDARIO INTERACTIVO + PANEL DE FLYER ─── */}
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[410px_1fr] xl:grid-cols-[440px_1fr]">
+            {/* Columna Izquierda: Calendario Mensual + Lista de Eventos */}
+            <div className="flex flex-col gap-6">
+              {/* Tarjeta del Calendario */}
+              <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm sm:p-6">
+                {/* Cabecera del mes */}
+                <div className="mb-5 flex items-center justify-between gap-2">
+                  <h3 className="text-lg font-extrabold text-corporate sm:text-xl">
+                    {MONTH_NAMES_ES[viewMonth]} {viewYear}
+                  </h3>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={goToPreviousMonth}
+                      aria-label="Mes anterior"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-foreground/80 transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={goToNextMonth}
+                      aria-label="Mes siguiente"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-foreground/80 transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
 
-          {/* Carrusel de miniaturas para exploración rápida */}
-          <div className="mt-8 border-t border-border/60 pt-6">
-            <div className="mb-3 flex items-center justify-between">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
-                Explorar fotos destacadas ({featuredOrder.length})
-              </p>
+                {/* Días de la semana */}
+                <div className="mb-2 grid grid-cols-7 text-center">
+                  {WEEKDAYS_ES.map((dayName) => (
+                    <span
+                      key={dayName}
+                      className="py-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground"
+                    >
+                      {dayName}
+                    </span>
+                  ))}
+                </div>
+
+                {/* Grilla de días */}
+                <div className="grid grid-cols-7 gap-1.5">
+                  {calendarCells.map((cell, idx) => {
+                    if (!cell.day || !cell.iso) {
+                      return <div key={`empty-${idx}`} className="h-11" />;
+                    }
+
+                    const dayEvents = eventsByDate.get(cell.iso) ?? [];
+                    const hasEvent = dayEvents.length > 0;
+                    const isSelected = selectedEvent?.date === cell.iso;
+
+                    return (
+                      <button
+                        key={cell.iso}
+                        type="button"
+                        disabled={!hasEvent}
+                        onClick={() => {
+                          if (dayEvents[0]) {
+                            handleSelectEvent(dayEvents[0], true);
+                          }
+                        }}
+                        aria-label={
+                          hasEvent
+                            ? `${cell.day} de ${MONTH_NAMES_ES[viewMonth]}: ${dayEvents.map((e) => e.title).join(", ")}`
+                            : `${cell.day} de ${MONTH_NAMES_ES[viewMonth]}, sin eventos`
+                        }
+                        className={`relative flex h-11 flex-col items-center justify-center rounded-xl text-sm transition-all duration-200 ${
+                          isSelected
+                            ? "bg-primary font-extrabold text-primary-foreground shadow-md ring-2 ring-primary/30"
+                            : hasEvent
+                              ? "cursor-pointer bg-primary/10 font-extrabold text-primary ring-1 ring-inset ring-primary/25 hover:bg-primary hover:text-primary-foreground"
+                              : "cursor-default text-muted-foreground/75"
+                        }`}
+                      >
+                        <span>{cell.day}</span>
+                        {hasEvent && (
+                          <span
+                            className={`mt-0.5 h-1.5 w-1.5 rounded-full ${
+                              isSelected ? "bg-accent" : "bg-accent"
+                            }`}
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Leyenda */}
+                <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-border/70 pt-4 text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-full bg-accent" />
+                    Fecha con evento
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-full bg-primary" />
+                    Seleccionado
+                  </span>
+                </div>
+              </div>
+
+              {/* Lista rápida de eventos publicados */}
+              <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm">
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-primary">
+                  Eventos programados ({eventHighlights.length})
+                </p>
+                <div className="space-y-2.5">
+                  {eventHighlights.map((ev) => {
+                    const parsed = parseIsoDate(ev.date);
+                    const isSelected = selectedEvent?.id === ev.id;
+                    return (
+                      <button
+                        key={ev.id}
+                        type="button"
+                        onClick={() => handleSelectEvent(ev, true)}
+                        className={`group flex w-full items-center gap-3.5 rounded-xl border p-3 text-left transition-all duration-200 ${
+                          isSelected
+                            ? "border-primary bg-primary/[0.06] shadow-sm"
+                            : "border-border/70 bg-background hover:border-primary/40 hover:bg-muted/40"
+                        }`}
+                      >
+                        <div
+                          className={`flex h-13 w-13 shrink-0 flex-col items-center justify-center rounded-xl px-2.5 py-1.5 text-center transition-colors ${
+                            isSelected
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground"
+                          }`}
+                        >
+                          <span className="text-lg font-extrabold leading-none">
+                            {String(parsed.day).padStart(2, "0")}
+                          </span>
+                          <span className="mt-0.5 text-[10px] font-bold uppercase tracking-wider opacity-85">
+                            {SHORT_MONTHS_ES[parsed.month]}
+                          </span>
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-accent">
+                            {ev.label}
+                          </p>
+                          <p className="truncate text-sm font-extrabold text-corporate">
+                            {ev.title}
+                          </p>
+                          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                            {ev.time} · {ev.location}
+                          </p>
+                        </div>
+                        <ArrowRight
+                          className={`h-4 w-4 shrink-0 transition-transform ${
+                            isSelected
+                              ? "translate-x-0.5 text-primary"
+                              : "text-muted-foreground group-hover:translate-x-0.5 group-hover:text-primary"
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
-            <div className="flex items-center gap-3 overflow-x-auto pb-3 pt-1 scrollbar-thin">
-              {galleryImages.slice(0, featuredOrder.length).map((img, idx) => {
-                const isCurrentFirst =
-                  visibleGalleryImages[0]?.filename === img.filename;
-                return (
-                  <button
-                    key={img.filename}
-                    type="button"
-                    onClick={() => setGalleryIndex(idx)}
-                    className={`group relative h-16 w-16 sm:h-20 sm:w-20 flex-shrink-0 overflow-hidden rounded-lg border-2 transition-all ${
-                      isCurrentFirst
-                        ? "border-accent ring-2 ring-accent/60 scale-105 shadow-md"
-                        : "border-border/70 opacity-60 hover:opacity-100 hover:border-accent/40"
-                    }`}
-                    title={img.title}
-                  >
-                    <img
-                      src={img.src}
-                      alt={img.title}
-                      className="h-full w-full object-cover"
-                      loading="lazy"
-                    />
-                    <div className="absolute inset-0 bg-black/15 group-hover:bg-transparent" />
-                  </button>
-                );
-              })}
+
+            {/* Columna Derecha: Panel de Flyer Seleccionado */}
+            <div ref={flyerPanelRef} className="scroll-mt-28">
+              {selectedEvent && (
+                <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-elevated">
+                  {/* Si hay más de un evento el mismo día */}
+                  {sameDayEvents.length > 1 && (
+                    <div className="flex flex-wrap items-center gap-2 border-b border-border/70 bg-muted/40 px-5 py-3">
+                      <span className="text-xs font-bold text-muted-foreground">
+                        Eventos en esta fecha:
+                      </span>
+                      {sameDayEvents.map((ev) => (
+                        <button
+                          key={ev.id}
+                          type="button"
+                          onClick={() => setSelectedEventId(ev.id)}
+                          className={`rounded-full px-3 py-1 text-xs font-bold transition-colors ${
+                            ev.id === selectedEvent.id
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-background text-foreground/80 hover:bg-primary/10"
+                          }`}
+                        >
+                          {ev.title}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 xl:grid-cols-[1.08fr_0.92fr]">
+                    {/* Vista del Flyer */}
+                    <button
+                      type="button"
+                      onClick={() => setIsLightboxOpen(true)}
+                      aria-label={`Ampliar flyer: ${selectedEvent.title}`}
+                      className="group relative flex items-center justify-center bg-muted/40 p-4 sm:p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+                    >
+                      <img
+                        src={selectedEvent.src}
+                        alt={selectedEvent.title}
+                        className="max-h-[640px] w-full rounded-xl object-contain shadow-md transition-transform duration-300 group-hover:scale-[1.015]"
+                      />
+                      <span className="pointer-events-none absolute bottom-7 right-7 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-md transition-colors group-hover:bg-primary">
+                        <Maximize2 className="h-3.5 w-3.5" />
+                        <span>Ampliar flyer</span>
+                      </span>
+                    </button>
+
+                    {/* Detalles e inscripción */}
+                    <div className="flex flex-col justify-between border-t border-border/70 p-6 sm:p-8 xl:border-l xl:border-t-0">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center rounded-full bg-accent/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-accent">
+                            {selectedEvent.label}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary">
+                            <CalendarDays className="h-3.5 w-3.5" />
+                            {formatDateLong(selectedEvent.date)}
+                          </span>
+                        </div>
+
+                        <h3 className="mt-4 text-2xl font-extrabold leading-tight text-corporate sm:text-3xl">
+                          {selectedEvent.title}
+                        </h3>
+
+                        <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                          {selectedEvent.description}
+                        </p>
+
+                        <div className="mt-6 space-y-3 border-t border-border/70 pt-5">
+                          <div className="flex items-start gap-3 text-sm">
+                            <div className="icon-badge icon-badge-sm shrink-0">
+                              <Clock className="h-4 w-4" />
+                            </div>
+                            <div>
+                              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                                Horario
+                              </p>
+                              <p className="font-bold text-corporate">
+                                {selectedEvent.time}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-start gap-3 text-sm">
+                            <div className="icon-badge icon-badge-sm shrink-0">
+                              <MapPin className="h-4 w-4" />
+                            </div>
+                            <div>
+                              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                                Ubicación
+                              </p>
+                              <p className="font-bold text-corporate">
+                                {selectedEvent.location}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-start gap-3 text-sm">
+                            <div className="icon-badge icon-badge-sm shrink-0">
+                              <Monitor className="h-4 w-4" />
+                            </div>
+                            <div>
+                              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                                Modalidad
+                              </p>
+                              <p className="font-bold text-corporate">
+                                {selectedEvent.modality}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-8 flex flex-col gap-3 border-t border-border/70 pt-6">
+                        <Button
+                          asChild
+                          size="lg"
+                          variant="accent"
+                          className="min-h-[44px] w-full font-bold"
+                        >
+                          <a
+                            href={`https://wa.me/${contactInfo.whatsapp}?text=${encodeURIComponent(
+                              `Hola, deseo inscribirme y recibir más información sobre el evento: ${selectedEvent.title} (${formatDateLong(selectedEvent.date)}).`,
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-2"
+                          >
+                            <MessageCircle className="h-4 w-4 shrink-0" />
+                            <span>Inscribirme por WhatsApp</span>
+                            <ArrowRight className="h-4 w-4 shrink-0" />
+                          </a>
+                        </Button>
+
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => setIsLightboxOpen(true)}
+                          className="min-h-[44px] w-full font-semibold"
+                        >
+                          <Maximize2 className="h-4 w-4 shrink-0" />
+                          <span>Ver flyer en pantalla completa</span>
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
       </section>
+
+      {/* ─── VISOR DE FLYER SIN MARCO ─── */}
+      <dialog
+        ref={lightboxRef}
+        {...({ closedby: "any" } as Record<string, string>)}
+        aria-labelledby={lightboxTitleId}
+        className="m-auto max-h-[96dvh] max-w-[96vw] overflow-visible border-0 bg-transparent p-0 text-white shadow-none outline-none backdrop:bg-black/90 backdrop:backdrop-blur-md"
+      >
+        {selectedEvent && (
+          <div className="relative flex flex-col items-center justify-center gap-3 p-2">
+            <button
+              type="button"
+              onClick={closeLightbox}
+              autoFocus
+              aria-label="Cerrar flyer ampliado"
+              className="fixed right-4 top-4 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition-colors hover:bg-white hover:text-black sm:right-6 sm:top-6"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            <img
+              src={selectedEvent.src}
+              alt={selectedEvent.title}
+              className="max-h-[85dvh] max-w-[92vw] rounded-xl object-contain shadow-[0_24px_80px_rgba(0,0,0,0.65)]"
+            />
+
+            <h1
+              id={lightboxTitleId}
+              className="text-center text-sm font-bold text-white/95 sm:text-base"
+            >
+              {selectedEvent.title}
+            </h1>
+          </div>
+        )}
+      </dialog>
     </div>
   );
 };

@@ -289,16 +289,42 @@ export const partners = [
   },
 ];
 
-export const eventHighlights = [
+export interface CalendarEventItem {
+  id: string;
+  src: string;
+  title: string;
+  label: string;
+  date: string; // Formato YYYY-MM-DD
+  time: string;
+  location: string;
+  modality: "Presencial" | "Virtual" | "Híbrido";
+  description: string;
+}
+
+export const eventHighlights: CalendarEventItem[] = [
   {
+    id: "visita-puerto-paracas",
     src: eventParacas,
-    title: "Encuentro empresarial en Paracas",
-    label: "Evento institucional",
+    title: "Visita a Puerto Paracas – Pisco",
+    label: "Visita técnica",
+    date: "2026-05-15",
+    time: "08:00 a. m.",
+    location: "Puerto Paracas, Pisco",
+    modality: "Presencial",
+    description:
+      "Fortalece tus conocimientos académicos y prácticos identificando procesos operativos, logísticos y administrativos en una infraestructura portuaria real.",
   },
   {
+    id: "conferencia-seguridad-salud",
     src: eventSeguridad,
-    title: "Capacitacion en seguridad y gestion",
-    label: "Formacion aplicada",
+    title: "Conferencia Magistral: Seguridad y Salud en el Trabajo",
+    label: "Conferencia magistral",
+    date: "2026-05-22",
+    time: "06:00 p. m.",
+    location: "C. Pedro Olaechea 285, Ica",
+    modality: "Presencial",
+    description:
+      "Capacitación bajo la Ley N° 29783 orientada a la prevención de riesgos laborales y cumplimiento normativo. Incluye kit de bienvenida, certificado y coffee break.",
   },
 ];
 

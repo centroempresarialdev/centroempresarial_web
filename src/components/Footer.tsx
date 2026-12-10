@@ -15,7 +15,7 @@ const Footer = () => {
     { name: "Servicios", href: "/servicios" },
     { name: "Asesoría/Tesis", href: "/asesoria-tesis" },
     { name: "Aliados", href: "/aliados" },
-    { name: "Membresía", href: "/membresias" },
+    { name: "Galería", href: "/galeria" },
     { name: "Contactos", href: "/contacto" },
   ];
 

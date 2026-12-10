@@ -1,13 +1,27 @@
 import React, { useState, useEffect, useRef, FormEvent } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import advisorImg from "@/assets/hero/asesora-contacto.png";
+import consultingBenefitsImage from "@/assets/hero/consulting-benefits.png";
+import img1Default from "@/assets/hero/Membresia1.2.png";
+import img1Hover from "@/assets/hero/Membresia1.3.png";
+import img2Default from "@/assets/hero/Membresia2.2.png";
+import img2Hover from "@/assets/hero/Membresia2.3.png";
+import img3Default from "@/assets/hero/Membresia3.2.png";
+import img3Hover from "@/assets/hero/Membresia3.3.png";
+import { Button } from "@/components/ui/button";
+import ScrollReveal from "@/components/ScrollReveal";
 import {
   Sparkles,
   ArrowRight,
+  CalendarDays,
+  Crown,
+  Handshake,
   MessageCircle,
   Mail,
   MapPin,
   Building2,
+  Percent,
+  Target,
   UserCheck,
   Users,
   Loader2,
@@ -17,6 +31,113 @@ import {
 } from "lucide-react";
 import { leadsService } from "@/services";
 import { contactInfo } from "@/data/site";
+
+interface MembershipPlan {
+  name: string;
+  price: string;
+  period: string;
+  audience: string;
+  benefits: string[];
+  featured: boolean;
+  imgDefault: string;
+  imgHover: string;
+  accentColor: string;
+  badgeLabel?: string;
+  haloGradient: string;
+  ringBorder: string;
+}
+
+const plans: MembershipPlan[] = [
+  {
+    name: "Estudiante",
+    price: "S/ 360",
+    period: "anual",
+    audience:
+      "Orientada a estudiantes que buscan capacitaciones, recursos empresariales y apoyo académico.",
+    benefits: [
+      "Capacitaciones con 50% dto.",
+      "Videos y blog gratuitos.",
+      "Tesis y proyectos con 20% dto.",
+    ],
+    featured: false,
+    imgDefault: img1Default,
+    imgHover: img1Hover,
+    accentColor: "bg-primary",
+    haloGradient: "from-primary/15 via-emerald-400/10 to-transparent",
+    ringBorder: "border-primary/30",
+  },
+  {
+    name: "Profesional",
+    price: "S/ 780",
+    period: "anual",
+    audience:
+      "Orientada a profesionales que buscan formación continua, beneficios académicos y acceso a eventos especializados.",
+    benefits: [
+      "Capacitaciones con 50% dto.",
+      "Postgrado con 20% dto.",
+      "Webinars con ponentes internacionales.",
+      "Alianzas con colegios profesionales.",
+    ],
+    featured: true,
+    imgDefault: img2Default,
+    imgHover: img2Hover,
+    accentColor: "bg-accent",
+    badgeLabel: "Más solicitado",
+    haloGradient: "from-accent/25 via-amber-300/15 to-transparent",
+    ringBorder: "border-accent/40",
+  },
+  {
+    name: "Empresarial",
+    price: "S/ 1,500",
+    period: "anual",
+    audience:
+      "Orientada a empresas que requieren capacitaciones, asesorías, consultorías y acompañamiento en mejora continua.",
+    benefits: [
+      "Ponentes nacionales e internacionales.",
+      "Asesorías públicas y privadas.",
+      "Consultorías y auditorías.",
+      "IA aplicada a negocios.",
+    ],
+    featured: false,
+    imgDefault: img3Default,
+    imgHover: img3Hover,
+    accentColor: "bg-primary-dark",
+    haloGradient: "from-primary-dark/15 via-slate-400/10 to-transparent",
+    ringBorder: "border-corporate/25",
+  },
+];
+
+const valueHighlights = [
+  {
+    icon: Percent,
+    title: "Descuentos en formación",
+    text: "Capacitaciones, programas y recursos con condiciones preferenciales.",
+  },
+  {
+    icon: CalendarDays,
+    title: "Eventos especializados",
+    text: "Espacios presenciales y webinars para actualizarte y conectar.",
+  },
+  {
+    icon: Handshake,
+    title: "Aliados estratégicos",
+    text: "Convenios que suman oportunidades académicas, comerciales e institucionales.",
+  },
+];
+
+function PlanEnfoque({ text }: { text: string }) {
+  return (
+    <div className="mt-2.5 rounded-xl border border-border/80 bg-muted/40 p-2.5 shadow-sm">
+      <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-corporate">
+        <Target className="h-3 w-3 shrink-0 text-accent" />
+        <span>Enfoque</span>
+      </div>
+      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+        {text}
+      </p>
+    </div>
+  );
+}
 
 const processSteps = [
   {
@@ -60,6 +181,7 @@ const initialFormData: FormDataState = {
 };
 
 const Contact: React.FC = () => {
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const [formData, setFormData] = useState<FormDataState>(initialFormData);
   const [formSubmitted, setFormSubmitted] = useState(false);
@@ -73,14 +195,32 @@ const Contact: React.FC = () => {
   const bottomGridRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (location.hash === "#planes-membresia") {
+      window.setTimeout(() => {
+        document
+          .getElementById("planes-membresia")
+          ?.scrollIntoView({ behavior: "smooth" });
+      }, 120);
+    }
+  }, [location.hash]);
+
+  useEffect(() => {
     const planParam = searchParams.get("plan")?.toLowerCase();
     const serviceParam = searchParams.get("servicio")?.toLowerCase();
 
     if (planParam) {
       if (planParam.includes("estudiante")) {
-        setFormData((prev) => ({ ...prev, profileType: "Estudiante" }));
+        setFormData((prev) => ({
+          ...prev,
+          profileType: "Estudiante",
+          serviceInterest: "Membresía Estudiante",
+        }));
       } else if (planParam.includes("profesional")) {
-        setFormData((prev) => ({ ...prev, profileType: "Profesional" }));
+        setFormData((prev) => ({
+          ...prev,
+          profileType: "Profesional",
+          serviceInterest: "Membresía Profesional",
+        }));
       } else if (
         planParam.includes("public") ||
         planParam.includes("institucion")
@@ -88,7 +228,7 @@ const Contact: React.FC = () => {
         setFormData((prev) => ({
           ...prev,
           profileType: "Institución Pública",
-          serviceInterest: "Soluciones Empresariales",
+          serviceInterest: "Membresía Empresarial",
         }));
       } else if (
         planParam.includes("empresa") ||
@@ -98,7 +238,7 @@ const Contact: React.FC = () => {
         setFormData((prev) => ({
           ...prev,
           profileType: "Empresa Privada",
-          serviceInterest: "Soluciones Empresariales",
+          serviceInterest: "Membresía Empresarial",
         }));
       }
     }
@@ -209,6 +349,30 @@ const Contact: React.FC = () => {
       behavior: "smooth",
       block: "center",
     });
+  };
+
+  const handleSelectPlan = (planName: string) => {
+    const normalized = planName.toLowerCase();
+    if (normalized.includes("estudiante")) {
+      setFormData((prev) => ({
+        ...prev,
+        profileType: "Estudiante",
+        serviceInterest: "Membresía Estudiante",
+      }));
+    } else if (normalized.includes("profesional")) {
+      setFormData((prev) => ({
+        ...prev,
+        profileType: "Profesional",
+        serviceInterest: "Membresía Profesional",
+      }));
+    } else {
+      setFormData((prev) => ({
+        ...prev,
+        profileType: "Empresa Privada",
+        serviceInterest: "Membresía Empresarial",
+      }));
+    }
+    scrollToForm();
   };
 
   return (
@@ -541,6 +705,203 @@ const Contact: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* ─── PLANES DE MEMBRESÍA (Mobile-First) ─── */}
+      <section
+        id="planes-membresia"
+        className="relative overflow-hidden bg-gradient-to-b from-[#e6f0ea] via-[#edf4ef] to-[#e3eee7] py-14 sm:py-16 md:py-20"
+      >
+        <div className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:radial-gradient(hsl(var(--primary)/0.18)_1px,transparent_1px)] [background-size:22px_22px]" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-accent to-primary" />
+        <div className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-accent/15 blur-3xl" />
+        <div className="pointer-events-none absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
+
+        <div className="container relative mx-auto px-4 sm:px-6 lg:px-12">
+          <ScrollReveal className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div>
+              <p className="mb-2 inline-flex items-center gap-2 rounded-full bg-primary px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-primary-foreground">
+                <Crown className="h-3.5 w-3.5 shrink-0 text-accent" />
+                <span>Planes e inscripción anual</span>
+              </p>
+              <h2 className="text-2xl font-extrabold leading-tight text-corporate sm:text-3xl md:text-5xl">
+                Beneficios por tipo de asociado
+              </h2>
+            </div>
+            <p className="max-w-xl text-sm leading-relaxed text-foreground/70 sm:text-base sm:leading-7">
+              Cada plan responde a una necesidad distinta: apoyo académico,
+              desarrollo profesional o crecimiento empresarial.
+            </p>
+          </ScrollReveal>
+
+          <div className="grid grid-cols-1 gap-x-6 gap-y-16 md:grid-cols-2 lg:grid-cols-3">
+            {plans.map((plan, index) => (
+              <ScrollReveal key={plan.name} delay={index * 0.08}>
+                <div
+                  className={`group relative mt-20 flex min-h-[500px] flex-col justify-between overflow-visible rounded-2xl border bg-white py-5 pl-[42%] pr-4 shadow-md transition-all duration-300 ease-out hover:shadow-[0_20px_60px_-12px_rgba(0,0,0,0.25)] sm:mt-24 sm:min-h-[520px] sm:py-6 sm:pl-[45%] sm:pr-5 ${
+                    plan.featured
+                      ? "border-accent ring-2 ring-accent/40"
+                      : "border-border"
+                  }`}
+                >
+                  <div
+                    className={`absolute left-0 right-0 top-0 h-1.5 rounded-t-2xl ${plan.accentColor}`}
+                  />
+
+                  <div className="pointer-events-none absolute bottom-0 left-0 z-10 h-[115%] w-[41%] overflow-hidden rounded-bl-2xl sm:h-[120%] sm:w-[44%]">
+                    <div
+                      className={`absolute left-1/2 top-[44%] h-36 w-36 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-tr ${plan.haloGradient} opacity-70 blur-xl sm:h-44 sm:w-44`}
+                    />
+                    <div
+                      className={`absolute left-1/2 top-[44%] h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed ${plan.ringBorder} opacity-60 sm:h-40 sm:w-40`}
+                    />
+                    <div
+                      className={`absolute left-1/2 top-[44%] h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border ${plan.ringBorder} opacity-40 sm:h-28 sm:w-28`}
+                    />
+
+                    <img
+                      src={plan.imgDefault}
+                      alt={plan.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute bottom-0 left-1/2 h-full w-[130%] -translate-x-1/2 object-cover object-top transition-opacity duration-300 group-hover:opacity-0"
+                    />
+                    <img
+                      src={plan.imgHover}
+                      alt={`${plan.name} — acción`}
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute bottom-0 left-1/2 h-full w-[130%] -translate-x-1/2 object-cover object-top opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                    />
+                  </div>
+
+                  {plan.badgeLabel && (
+                    <span className="mb-2 w-fit rounded-full bg-accent/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-accent sm:text-[11px]">
+                      {plan.badgeLabel}
+                    </span>
+                  )}
+
+                  <h3 className="text-xl font-extrabold text-corporate sm:text-2xl lg:text-3xl">
+                    {plan.name}
+                  </h3>
+                  <div className="mt-2 flex w-fit items-end gap-1 rounded-xl bg-primary/[0.07] px-2.5 py-1.5 ring-1 ring-inset ring-primary/15 sm:px-3">
+                    <span className="text-2xl font-extrabold text-corporate sm:text-3xl lg:text-4xl">
+                      {plan.price}
+                    </span>
+                    <span className="pb-0.5 text-xs text-muted-foreground">
+                      /{plan.period}
+                    </span>
+                  </div>
+
+                  <PlanEnfoque text={plan.audience} />
+
+                  <hr className="my-2.5 border-border" />
+
+                  <ul className="flex-1 space-y-2">
+                    {plan.benefits.map((b) => (
+                      <li
+                        key={b}
+                        className="flex gap-2 text-xs leading-snug text-muted-foreground sm:text-sm"
+                      >
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <Button
+                    type="button"
+                    variant={plan.featured ? "accent" : "corporate"}
+                    onClick={() => handleSelectPlan(plan.name)}
+                    className="mt-5 min-h-[44px] w-full text-xs sm:text-sm"
+                  >
+                    <span>Solicitar inscripción</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" />
+                  </Button>
+                </div>
+              </ScrollReveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── BENEFICIOS DE ASOCIARTE ─── */}
+      <section className="bg-muted/30 py-14 md:py-20">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-12">
+          <ScrollReveal className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div>
+              <p className="mb-3 text-sm font-bold uppercase tracking-[0.2em] text-primary">
+                Beneficios de asociarte
+              </p>
+              <h2 className="max-w-3xl text-2xl font-extrabold leading-tight text-corporate sm:text-3xl md:text-5xl">
+                Impulsa tu crecimiento con una red activa
+              </h2>
+            </div>
+            <Button
+              type="button"
+              variant="corporate"
+              onClick={scrollToForm}
+              className="min-h-[44px] w-full sm:w-auto"
+            >
+              <span>Quiero asociarme</span>
+              <ArrowRight className="h-4 w-4 shrink-0" />
+            </Button>
+          </ScrollReveal>
+
+          <ScrollReveal className="grid grid-cols-1 overflow-hidden rounded-2xl border border-border bg-background shadow-elevated lg:grid-cols-[1.08fr_0.92fr]">
+            <div className="relative min-h-[280px] sm:min-h-[430px]">
+              <img
+                src={consultingBenefitsImage}
+                alt="Asesoría empresarial"
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent to-foreground/12" />
+            </div>
+
+            <div className="flex flex-col justify-center p-5 sm:p-6 md:p-10">
+              <p className="text-sm font-bold uppercase tracking-[0.2em] text-primary">
+                Valor para asociados
+              </p>
+              <h3 className="mt-3 text-2xl font-extrabold leading-tight text-corporate sm:text-3xl md:text-4xl">
+                Formación, eventos y aliados para avanzar con respaldo
+              </h3>
+
+              <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-8">
+                {valueHighlights.map((item) => (
+                  <div
+                    key={item.title}
+                    className="flex items-start gap-4 rounded-xl border border-border bg-background p-4 shadow-sm sm:items-center"
+                  >
+                    <div className="icon-badge icon-badge-md icon-badge-solid shrink-0">
+                      <item.icon aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-base font-extrabold text-corporate">
+                        {item.title}
+                      </h4>
+                      <p className="text-sm text-muted-foreground">
+                        {item.text}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <Button
+                type="button"
+                variant="accent"
+                size="lg"
+                onClick={scrollToForm}
+                className="mt-8 min-h-[44px] w-full sm:w-fit"
+              >
+                <span>Hablar con un asesor</span>
+                <ArrowRight className="h-5 w-5 shrink-0" />
+              </Button>
+            </div>
+          </ScrollReveal>
         </div>
       </section>
 

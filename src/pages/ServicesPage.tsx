@@ -13,11 +13,6 @@ import {
   MessageCircle,
   Phone,
   Mail,
-  CheckCircle2,
-  Award,
-  Lightbulb,
-  Handshake,
-  Compass,
   Check,
   Newspaper,
 } from "lucide-react";
@@ -25,10 +20,7 @@ import sol1Img from "@/assets/hero/inner-hero-office.jpg";
 import sol2Img from "@/assets/hero/identidad-objetivos.jpg";
 import sol3Img from "@/assets/hero/finanzas-analytics.jpg";
 import sol4Img from "@/assets/hero/ventas-estrategia.jpg";
-import course1Img from "@/assets/hero/identidad-vision.jpg";
-import course2Img from "@/assets/hero/identidad-valores.jpg";
 import course3Img from "@/assets/hero/services-header.jpg";
-import course4Img from "@/assets/hero/cursos-especializados.jpg";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -100,68 +92,6 @@ const ServicesPage = () => {
         "Venta consultiva B2B",
         "Manejo efectivo de objeciones",
         "Fidelización y cierre comercial",
-      ],
-    },
-  ];
-
-  // ═════════════════════════════════════════════════════════════
-  // DATA: SECCIÓN 3 - CURSOS DE CAPACITACIÓN
-  // ═════════════════════════════════════════════════════════════
-  const courses = [
-    {
-      title: "Emprendimiento de Negocios Sostenibles",
-      category: "Innovación & Emprendimiento",
-      image: course1Img,
-      description:
-        "Metodologías prácticas para formular y validar modelos de negocio rentables con impacto social y ambiental, estrategias de mercado y escalabilidad.",
-      duration: "40 horas académicas",
-      icon: Lightbulb,
-      topics: [
-        "Validación comercial y propuesta de valor",
-        "Modelos de negocio de triple impacto",
-        "Estructura financiera y escalabilidad",
-      ],
-    },
-    {
-      title: "Responsabilidad Social Empresarial",
-      category: "Gobierno Corporativo",
-      image: course2Img,
-      description:
-        "Estrategias de sostenibilidad aplicadas a la empresa moderna, diálogo con stakeholders, ética en la cadena de valor e inversión social verificable.",
-      duration: "35 horas académicas",
-      icon: Handshake,
-      topics: [
-        "Gestión de relaciones con la comunidad",
-        "Políticas de sostenibilidad y ética",
-        "Medición de impacto y valor compartido",
-      ],
-    },
-    {
-      title: "Gestión de la Calidad",
-      category: "Operaciones & Mejora Continua",
-      image: course3Img,
-      description:
-        "Herramientas estadísticas de control, diseño de manuales de procedimientos, auditoría interna y aseguramiento de la calidad según normas internacionales.",
-      duration: "45 horas académicas",
-      icon: Award,
-      topics: [
-        "Control estadístico de procesos",
-        "Metodología de auditorías internas",
-        "Estandarización y trazabilidad",
-      ],
-    },
-    {
-      title: "Liderazgo y Habilidades Gerenciales",
-      category: "Desarrollo Directivo",
-      image: course4Img,
-      description:
-        "Competencias directivas de influencia positiva, inteligencia emocional, gestión del tiempo, delegación efectiva y motivación de equipos.",
-      duration: "40 horas académicas",
-      icon: Compass,
-      topics: [
-        "Inteligencia emocional y liderazgo",
-        "Delegación efectiva y empoderamiento",
-        "Comunicación ejecutiva de alto impacto",
       ],
     },
   ];
@@ -400,118 +330,7 @@ const ServicesPage = () => {
       </section>
 
       {/* ══════════════════════════════════════════════════════════
-          SECCIÓN 3: CURSOS DE CAPACITACIÓN (Grid Mobile-First)
-         ══════════════════════════════════════════════════════════ */}
-      <section className="courses-section border-t border-border/80 bg-white py-16 sm:py-20 md:py-28">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-12">
-          {/* Encabezado de Cursos */}
-          <div className="mb-12 text-center sm:mb-14">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-primary">
-              Programas Especializados
-            </div>
-            <h2 className="mt-3 text-2xl font-extrabold text-corporate sm:text-3xl md:text-4xl lg:text-5xl">
-              Cursos de Capacitación
-            </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
-              Programas modulares diseñados para actualizar competencias
-              laborales, con metodología aplicada y certificación institucional
-              respaldada.
-            </p>
-          </div>
-
-          {/* Grid estrictamente 1 columna en móvil (grid-cols-1 gap-6) y 2 columnas desde tablet (md:grid-cols-2) */}
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {courses.map((course) => (
-              <div
-                key={course.title}
-                className="course-card group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-border/80 bg-gray-50/40 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:bg-white hover:shadow-lg"
-              >
-                {/* Portada visual con badges */}
-                <div className="relative h-48 w-full overflow-hidden bg-slate-900">
-                  <img
-                    src={course.image}
-                    alt={course.title}
-                    className="h-full w-full object-cover"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/10" />
-
-                  {/* Icono flotante */}
-                  <div className="absolute -bottom-3 left-5 icon-badge icon-badge-lg bg-white shadow-md ring-2 ring-white/70 transition-all duration-300 group-hover:bg-primary group-hover:text-white">
-                    <course.icon className="h-6 w-6" />
-                  </div>
-                </div>
-
-                <div className="flex flex-1 flex-col p-5 pt-6 sm:p-7 sm:pt-6">
-                  {/* Badges de Garantía */}
-                  <div className="mb-3 flex flex-wrap gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary">
-                      <Check className="h-3 w-3 stroke-[3]" />
-                      100% Práctico
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-accent/30 bg-accent/15 px-2.5 py-0.5 text-[11px] font-bold text-accent">
-                      <Award className="h-3 w-3" />
-                      Certificación oficial
-                    </span>
-                  </div>
-
-                  <h3 className="mt-1 text-xl font-extrabold text-corporate transition-colors group-hover:text-primary sm:text-2xl">
-                    {course.title}
-                  </h3>
-
-                  <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-                    {course.description}
-                  </p>
-
-                  <div className="mt-5 border-t border-border/60 pt-4">
-                    <div className="mb-2 text-xs font-bold uppercase tracking-wider text-corporate">
-                      Módulos de formación:
-                    </div>
-                    <ul className="space-y-1.5">
-                      {course.topics.map((topic) => (
-                        <li
-                          key={topic}
-                          className="flex items-start gap-2 text-xs text-muted-foreground sm:text-sm"
-                        >
-                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
-                          <span>{topic}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="mt-auto pt-6">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-border/60 pt-4">
-                      <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                        Modalidad Presencial y Virtual
-                      </span>
-
-                      <Button
-                        asChild
-                        variant="outline"
-                        className="min-h-[44px] w-full sm:w-auto border-border/80 text-corporate hover:border-primary hover:bg-primary hover:text-white"
-                      >
-                        <a
-                          href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hola, deseo solicitar temario y costos del curso: ${course.title}.`)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[44px] items-center justify-center gap-1.5"
-                        >
-                          <span>Inscribirme / Consultar</span>
-                          <ArrowRight className="h-4 w-4 shrink-0" />
-                        </a>
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ══════════════════════════════════════════════════════════
-          SECCIÓN 4: LLAMADO A LA ACCIÓN (CTA) CONFIABLE
+          SECCIÓN 3: LLAMADO A LA ACCIÓN (CTA) CONFIABLE
          ══════════════════════════════════════════════════════════ */}
       <section className="cta-section border-t border-border/80 bg-gray-50/70 py-16 sm:py-20 md:py-28">
         <div className="container mx-auto px-4 sm:px-6 lg:px-12">
@@ -533,38 +352,21 @@ const ServicesPage = () => {
               asegurar tu vacante en nuestros programas certificados.
             </p>
 
-            {/* Botones con área táctil >= 44px */}
-            <div className="mt-8 flex flex-col items-center justify-center gap-4">
+            {/* Botón principal con área táctil >= 44px */}
+            <div className="mt-8 flex flex-col items-center justify-center">
               <Button
                 asChild
                 size="lg"
                 variant="accent"
                 className="min-h-[44px] h-auto w-full sm:w-auto py-3.5 px-6 sm:px-8 text-sm sm:text-base font-extrabold shadow-corporate whitespace-normal text-center"
               >
-                <a
+                <Link
                   ref={ctaBtnRef}
-                  href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent("¡Hola! Deseo inscribirme y transformar mi carrera con Centro Empresarial.")}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  to="/contacto"
                   className="inline-flex min-h-[44px] items-center justify-center gap-2.5"
                 >
-                  <MessageCircle className="h-5 w-5 shrink-0" />
-                  <span>¡Inscríbete hoy y transforma tu carrera!</span>
-                  <ArrowRight className="h-4 w-4 shrink-0" />
-                </a>
-              </Button>
-
-              <Button
-                asChild
-                variant="outline"
-                className="min-h-[44px] w-full sm:w-auto border-white/30 bg-white/10 text-white hover:bg-white hover:text-primary"
-              >
-                <Link
-                  to="/contacto"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2"
-                >
-                  <span>Formulario de Contacto</span>
-                  <ArrowRight className="h-4 w-4 shrink-0" />
+                  <span>Formulario de contacto</span>
+                  <ArrowRight className="h-5 w-5 shrink-0" />
                 </Link>
               </Button>
             </div>

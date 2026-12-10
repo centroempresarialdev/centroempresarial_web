@@ -7,7 +7,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import Layout from "@/components/Layout";
 
 const Index = lazy(() => import("@/pages/Index"));
-const Memberships = lazy(() => import("@/pages/Memberships"));
+const Gallery = lazy(() => import("@/pages/Gallery"));
 const Eventos = lazy(() => import("@/pages/Eventos"));
 const ServicesPage = lazy(() => import("@/pages/ServicesPage"));
 const AdvisoryThesis = lazy(() => import("@/pages/AdvisoryThesis"));
@@ -41,7 +41,8 @@ const App = () => (
           <Routes>
             <Route element={<Layout />}>
               <Route path="/" element={<Index />} />
-              <Route path="/membresias" element={<Memberships />} />
+              <Route path="/galeria" element={<Gallery />} />
+              <Route path="/membresias" element={<Navigate to="/contacto#planes-membresia" replace />} />
               <Route path="/eventos" element={<Eventos />} />
               <Route path="/beneficios" element={<Navigate to="/eventos" replace />} />
               <Route path="/servicios" element={<ServicesPage />} />
