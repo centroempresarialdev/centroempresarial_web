@@ -257,7 +257,7 @@ export const partners = [
   {
     name: "Rumi Wasi",
     logo: logoRumiWasi,
-    logoScale: 1,
+    logoScale: 1.45,
     summary: "Experiencias y espacios para integracion, reuniones y actividades corporativas.",
     benefits: [
       "Beneficios preferenciales para actividades de integracion.",
@@ -268,7 +268,7 @@ export const partners = [
   {
     name: "El Sabor Milagroso",
     logo: logoSaborMilagroso,
-    logoScale: 1,
+    logoScale: 1.38,
     summary: "Beneficios gastronomicos para asociados, reuniones y eventos.",
     benefits: [
       "Condiciones especiales para consumos o coordinaciones de asociados.",
@@ -279,7 +279,7 @@ export const partners = [
   {
     name: "Camara de Comercio de Ica",
     logo: "https://camaraica.org.pe/wp-content/uploads/2026/03/LOGO-FULL-COLOR-scaled.webp",
-    logoScale: 1,
+    logoScale: 1.45,
     summary: "Vinculacion institucional, oportunidades empresariales y fortalecimiento comercial.",
     benefits: [
       "Acceso a espacios de relacionamiento empresarial e institucional.",

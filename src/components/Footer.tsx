@@ -11,7 +11,7 @@ const Footer = () => {
   const links = [
     { name: "Inicio", href: "/" },
     { name: "Noticias Empresariales", href: "/noticias" },
-    { name: "Eventos", href: "/eventos" },
+    { name: "Capacitaciones", href: "/capacitaciones" },
     { name: "Servicios", href: "/servicios" },
     { name: "Asesoría/Tesis", href: "/asesoria-tesis" },
     { name: "Aliados", href: "/aliados" },

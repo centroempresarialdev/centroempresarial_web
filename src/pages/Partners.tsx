@@ -26,10 +26,14 @@ const Partners = () => {
             } catch {
               benefits = [];
             }
+            const localMatch = partners.find(
+              (lp) => lp.name.toLowerCase() === p.name.toLowerCase(),
+            );
             return {
               name: p.name,
               logo: p.logo_url,
-              logoScale: 1,
+              logoScale: localMatch?.logoScale ?? 1,
+              darkLogo: localMatch?.darkLogo,
               summary: p.summary,
               benefits,
             };
@@ -164,7 +168,7 @@ const Partners = () => {
                   <div>
                     {/* Big prominent logo area */}
                     <div
-                      className={`relative flex h-64 sm:h-72 w-full items-center justify-center overflow-hidden border-b border-border/50 p-8 sm:p-10 transition-colors ${
+                      className={`relative flex h-64 sm:h-72 w-full items-center justify-center overflow-hidden border-b border-border/50 p-6 sm:p-8 transition-colors ${
                         partner.darkLogo ? "bg-primary" : "bg-white"
                       }`}
                     >
@@ -179,7 +183,7 @@ const Partners = () => {
                           alt={partner.name}
                           loading="lazy"
                           decoding="async"
-                          className="max-h-full max-w-[82%] object-contain"
+                          className="max-h-full max-w-[85%] object-contain"
                         />
                       </div>
                     </div>

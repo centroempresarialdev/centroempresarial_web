@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,8 @@ import {
   BarChart3,
   Target,
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   MessageCircle,
   Phone,
   Mail,
@@ -21,6 +24,10 @@ import sol2Img from "@/assets/hero/identidad-objetivos.jpg";
 import sol3Img from "@/assets/hero/finanzas-analytics.jpg";
 import sol4Img from "@/assets/hero/ventas-estrategia.jpg";
 import course3Img from "@/assets/hero/services-header.jpg";
+import gerardoImg from "@/assets/equipo/gerardo-moron.jpg";
+import rosaImg from "@/assets/equipo/rosa-vidurrizaga.jpg";
+import gerardoLugoImg from "@/assets/equipo/gerardo-lugo.jpg";
+import silviaImg from "@/assets/equipo/silvia-bertolotti.jpg";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -30,9 +37,83 @@ const ServicesPage = () => {
   const heroBgRef = useRef<HTMLDivElement>(null);
   const ctaBtnRef = useRef<HTMLAnchorElement>(null);
 
+  const [activeMemberIndex, setActiveMemberIndex] = useState(0);
+
   // Teléfono oficial unificado del Centro Empresarial
   const phoneFormatted = contactInfo.phone; // +51 906 491 859
   const whatsappNumber = contactInfo.whatsapp; // 51906491859
+
+  // ═════════════════════════════════════════════════════════════
+  // DATA: NUESTRO EQUIPO (ESPECIALISTAS)
+  // ═════════════════════════════════════════════════════════════
+  const teamMembers = [
+    {
+      code: "01",
+      name: "Gerardo Felipe Morón Morón",
+      role: "Gerencia · Consultoría empresarial",
+      degree: "Magíster en Administración y Dirección de Empresas.",
+      areas: [
+        "Proyectos de inversión",
+        "Estrategia comercial",
+        "Gestión empresarial",
+      ],
+      bio: "Asesor comercial y administrativo; consultor para entidades ministeriales y docente universitario con más de 14 años de experiencia.",
+      email: "gerimoron@hotmail.com",
+      image: gerardoImg,
+    },
+    {
+      code: "02",
+      name: "Rosa Cristina Vidurrizaga Mazuelos",
+      role: "Gestión · Operaciones · Formación",
+      degree: "MBA en Gerencia e Ingeniera Industrial.",
+      areas: ["Administración", "Logística", "Calidad", "Marketing"],
+      bio: "Más de 20 años de experiencia en servicios, industria y alimentos; más de 8 años de docencia superior.",
+      email: "crisvidu@outlook.com",
+      image: rosaImg,
+    },
+    {
+      code: "03",
+      name: "Gerardo Luis Lugo Rengifo",
+      role: "Educación · Innovación · Consultoría",
+      degree:
+        "Formación en Geografía, Filosofía y Educación; dos maestrías en Educación.",
+      areas: [
+        "Liderazgo educativo",
+        "Diseño curricular",
+        "Innovación",
+        "Investigación",
+      ],
+      bio: "Más de 30 años dedicados a docencia, gestión educativa y consultoría; experiencia en proyectos de formación y desarrollo institucional.",
+      email: "glugoproyectos@gmail.com",
+      image: gerardoLugoImg,
+    },
+    {
+      code: "04",
+      name: "Silvia Bertolotti Acosta",
+      role: "Gestión pública · Desarrollo social",
+      degree:
+        "Magíster en Administración (Gestión Empresarial), licenciada en Educación y administradora de empresas.",
+      areas: [
+        "Liderazgo",
+        "Políticas públicas",
+        "Ética gubernamental",
+        "Enfoque de género",
+      ],
+      bio: "Regidora provincial de Ica con trayectoria en gestión pública y sector financiero. Experiencia en comisiones normativas, proyectos sociales, articulación intergubernamental y fiscalización.",
+      email: "sbertolotti1@gmail.com",
+      image: silviaImg,
+    },
+  ];
+
+  const activeMember = teamMembers[activeMemberIndex];
+
+  const showPrevMember = () =>
+    setActiveMemberIndex(
+      (current) => (current - 1 + teamMembers.length) % teamMembers.length,
+    );
+
+  const showNextMember = () =>
+    setActiveMemberIndex((current) => (current + 1) % teamMembers.length);
 
   // ═════════════════════════════════════════════════════════════
   // DATA: SECCIÓN 2 - SOLUCIONES EMPRESARIALES (4 TARJETAS)
@@ -325,6 +406,166 @@ const ServicesPage = () => {
                 </a>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════
+          SECCIÓN 3: NUESTRO EQUIPO (Carrusel Editorial Ejecutivo)
+         ══════════════════════════════════════════════════════════ */}
+      <section className="border-t border-border/80 bg-white py-16 sm:py-20 md:py-24">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-12">
+          {/* Encabezado + controles */}
+          <div className="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-primary">
+                Nuestro Equipo
+              </p>
+              <h2 className="mt-2 text-2xl font-extrabold text-corporate sm:text-3xl md:text-4xl lg:text-5xl">
+                Personas detrás de las soluciones
+              </h2>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-muted-foreground">
+                {String(activeMemberIndex + 1).padStart(2, "0")} /{" "}
+                {String(teamMembers.length).padStart(2, "0")}
+              </span>
+              <button
+                type="button"
+                onClick={showPrevMember}
+                aria-label="Especialista anterior"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-background text-corporate transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={showNextMember}
+                aria-label="Siguiente especialista"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-background text-corporate transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Ficha Editorial Ejecutiva */}
+          <div className="overflow-hidden rounded-3xl border border-border/80 bg-[#fbfbf8] p-6 shadow-sm sm:p-8 lg:p-12">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeMember.code}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.3, ease: "easeOut" }}
+                className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[330px_1fr] lg:gap-10 xl:grid-cols-[360px_1fr]"
+              >
+                {/* Retrato con marco verde institucional */}
+                <div className="mx-auto w-full max-w-[330px] rounded-2xl bg-[#0d3b2c] p-4 pb-8 shadow-corporate sm:p-5 sm:pb-10 lg:mx-0 lg:max-w-none">
+                  <div className="aspect-square w-full overflow-hidden rounded-lg bg-white">
+                    <img
+                      src={activeMember.image}
+                      alt={activeMember.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                </div>
+
+                {/* Ficha informativa con línea dorada vertical */}
+                <div className="flex flex-col lg:border-l-[3px] lg:border-accent lg:pl-10">
+                  <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-primary">
+                    Especialista / {activeMember.code}
+                  </span>
+
+                  <h3 className="mt-2 text-2xl font-extrabold uppercase leading-tight tracking-tight text-corporate sm:text-3xl lg:text-4xl">
+                    {activeMember.name}
+                  </h3>
+
+                  <p className="mt-2 text-base font-bold text-primary sm:text-lg">
+                    {activeMember.role}
+                  </p>
+
+                  <div className="my-5 h-[1.5px] w-full bg-accent/60" />
+
+                  <p className="text-sm font-semibold text-foreground sm:text-base">
+                    {activeMember.degree}
+                  </p>
+
+                  <div className="mt-5">
+                    <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary">
+                      Áreas de experiencia
+                    </p>
+                    <div className="mt-2.5 flex flex-wrap gap-2">
+                      {activeMember.areas.map((area) => (
+                        <span
+                          key={area}
+                          className="rounded-full border border-primary/15 bg-primary/[0.06] px-3 py-1 text-xs font-semibold text-corporate sm:text-sm"
+                        >
+                          {area}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <p className="mt-5 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                    {activeMember.bio}
+                  </p>
+
+                  <div className="mt-6 pt-2">
+                    <a
+                      href={`mailto:${activeMember.email}`}
+                      className="inline-flex items-center gap-2 text-sm font-extrabold text-corporate transition-colors hover:text-accent sm:text-base"
+                    >
+                      <Mail className="h-4 w-4 shrink-0 text-accent" />
+                      <span>{activeMember.email}</span>
+                    </a>
+                  </div>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Selector inferior de especialistas */}
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {teamMembers.map((member, idx) => {
+              const isSelected = idx === activeMemberIndex;
+              return (
+                <button
+                  key={member.code}
+                  type="button"
+                  onClick={() => setActiveMemberIndex(idx)}
+                  className={`flex items-center gap-3.5 rounded-2xl border p-3.5 text-left transition-all duration-200 ${
+                    isSelected
+                      ? "border-primary bg-primary/[0.06] shadow-sm ring-1 ring-primary/20"
+                      : "border-border/80 bg-background hover:border-primary/40 hover:bg-muted/40"
+                  }`}
+                >
+                  <img
+                    src={member.image}
+                    alt={member.name}
+                    loading="lazy"
+                    decoding="async"
+                    className={`h-12 w-12 shrink-0 rounded-full object-cover object-top ring-2 ${
+                      isSelected ? "ring-accent" : "ring-border"
+                    }`}
+                  />
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-accent">
+                      Especialista {member.code}
+                    </p>
+                    <p className="truncate text-sm font-extrabold text-corporate">
+                      {member.name}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {member.role}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
